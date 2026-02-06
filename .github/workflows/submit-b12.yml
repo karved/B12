@@ -1,0 +1,29 @@
+name: Submit to B12
+
+on:
+  push:
+    branches: [main, master]
+  workflow_dispatch:
+
+jobs:
+  submit:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+      - name: Submit to B12
+        env:
+          B12_SUBMISSION_URL: ${{ secrets.B12_SUBMISSION_URL }}
+          B12_SIGNING_SECRET: ${{ secrets.B12_SIGNING_SECRET }}
+          B12_NAME: ${{ secrets.B12_NAME }}
+          B12_EMAIL: ${{ secrets.B12_EMAIL }}
+          B12_RESUME_LINK: ${{ secrets.B12_RESUME_LINK }}
+          GITHUB_SERVER_URL: ${{ github.server_url }}
+          GITHUB_REPOSITORY: ${{ github.repository }}
+          GITHUB_RUN_ID: ${{ github.run_id }}
+        run: |
+          echo "--- RECEIPT (copy below for B12 confirmation) ---"
+          python submit_b12.py
+          echo "--- END RECEIPT ---"
